@@ -72,7 +72,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         onClose();
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Authentication failed';
+      const raw = err instanceof Error ? err.message : 'Authentication failed';
+      const isNetworkOrPaused =
+        raw.toLowerCase().includes('failed to fetch') ||
+        raw.toLowerCase().includes('load failed') ||
+        raw.toLowerCase().includes('networkerror');
+      const msg = isNetworkOrPaused
+        ? 'Cloud database is currently paused or unreachable. Restore the project in Supabase Dashboard and try again.'
+        : raw;
       onNotify('error', msg);
     } finally {
       setLoading(false);

@@ -1,0 +1,23 @@
+name: Supabase Keep-Alive Ping
+
+on:
+  schedule:
+    # Runs every 3 days at 06:00 UTC so Supabase Free Tier never pauses after 7 days of inactivity
+    - cron: "0 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    name: Keep Supabase Active
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST & Auth Health
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://rzsqxucxlvfbvponfstb.supabase.co' }}
+          SUPABASE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_Sz-padag0EiuItHYS7wyoA_Qje7_27f' }}
+        run: |
+          echo "Pinging Supabase project to prevent 7-day inactivity pause..."
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            "${SUPABASE_URL}/rest/v1/jobs?select=id&limit=1" || echo "000")
+          echo "Supabase responded with HTTP status: ${HTTP_CODE}"
